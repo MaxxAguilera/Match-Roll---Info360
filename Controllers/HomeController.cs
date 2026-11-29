@@ -6,16 +6,20 @@ namespace MatchRollInfo360.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
-
     private bool TieneCuenta()
     {
-        return int.TryParse(HttpContext.Session.GetString("id"), out int id) && id > 0;
+        if (!int.TryParse(HttpContext.Session.GetString("id"), out int id) || id <= 0)
+        {
+            return false;
+        }
+
+        if (new BD().ExisteUsuario(id))
+        {
+            return true;
+        }
+
+        HttpContext.Session.Clear();
+        return false;
     }
 
     private IActionResult? RedirigirSiNoTieneCuenta()
@@ -36,29 +40,28 @@ public class HomeController : Controller
         }
 
         int id = int.Parse(HttpContext.Session.GetString("id") ?? "0");
+        Usuario user = new BD().MostrarUsuario(id);
 
-        try
+        if (user.idUsuario <= 0)
         {
-            Usuario user = new BD().MostrarUsuario(id);
-
-            if (user.idUsuario <= 0)
-            {
-                HttpContext.Session.Clear();
-                return RedirectToAction("IndexSinCuenta");
-            }
-
-            ViewBag.user = user;
-
-            if (user.fotoPerfil != null && user.fotoPerfil.Length > 0)
-            {
-                ViewBag.fotoPerfilUrl = Url.Action("FotoPerfil", "Home", new { id = user.idUsuario });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "No se pudo cargar el usuario {UserId} al abrir la landing", id);
             HttpContext.Session.Clear();
             return RedirectToAction("IndexSinCuenta");
+        }
+
+        ViewBag.user = user;
+
+        if (user.fotoPerfil != null && user.fotoPerfil.Length > 0)
+        {
+            string? fotoPerfilUrl = Url.Action("FotoPerfil", "Home", new { id = user.idUsuario });
+            if (!string.IsNullOrEmpty(fotoPerfilUrl))
+            {
+                ViewBag.fotoPerfilUrl = fotoPerfilUrl;
+                HttpContext.Session.SetString("fotoPerfilUrl", fotoPerfilUrl);
+            }
+        }
+        else
+        {
+            HttpContext.Session.Remove("fotoPerfilUrl");
         }
 
         return View();
@@ -447,6 +450,12 @@ public class HomeController : Controller
         int id = int.Parse(HttpContext.Session.GetString("id") ?? "0");
         BD bd = new BD();
         bd.ActualizarFotoPerfil(id, memoria.ToArray());
+
+        string? fotoPerfilUrl = Url.Action("FotoPerfil", "Home", new { id });
+        if (!string.IsNullOrEmpty(fotoPerfilUrl))
+        {
+            HttpContext.Session.SetString("fotoPerfilUrl", fotoPerfilUrl);
+        }
 
         TempData["FotoPerfilMensaje"] = "Foto de perfil actualizada.";
         return RedirectToAction("VistaPerfil");

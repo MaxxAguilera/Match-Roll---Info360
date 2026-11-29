@@ -362,6 +362,25 @@ namespace MatchRollInfo360.Models
 
             return user;
         }
+
+        public bool ExisteUsuario(int idUsuario)
+        {
+            bool existe = false;
+            int count = 0;
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                count = connection.QueryFirstOrDefault<int>(
+                    "SELECT 1 FROM Usuarios WHERE idUsuario = @idUsuario",
+                    new { idUsuario });
+            }
+            
+            if (count > 0)
+            {
+                existe = true;
+            }
+            return existe;
+        }
+
         public void AsegurarEtiquetaAleatoria(int idUsuario)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -524,19 +543,47 @@ namespace MatchRollInfo360.Models
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 connection.Execute(@"
-                    INSERT INTO Mensajes (idChat, idUsuarioEmisor, contenido, fechaEnvio)
-                    VALUES (@idChat, @idUsuarioEmisor, @contenido, GETDATE())",
+                    INSERT INTO Mensajes (idChat, idUsuarioEmisor, contenido, fechaEnvio, leido)
+                    VALUES (@idChat, @idUsuarioEmisor, @contenido, GETDATE(), 0)",
                     new { idChat, idUsuarioEmisor, contenido = contenido.Trim() });
             }
         }
 
         public int ObtenerMensajesNoLeidos(int idUsuario)
         {
-            return 0;
+            int count = 0;
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                count += connection.QueryFirstOrDefault<int>(@"
+                    SELECT COUNT(*)
+                    FROM Mensajes m
+                    INNER JOIN Chats c ON c.idChat = m.idChat
+                    WHERE m.leido = 0
+                      AND m.idUsuarioEmisor <> @idUsuario
+                      AND (c.idUsuario1 = @idUsuario OR c.idUsuario2 = @idUsuario)",
+                    new { idUsuario });
+            }
+            return count;
         }
 
         public void MarcarMensajesComoLeidos(int idChat, int idUsuario)
         {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Execute(@"
+                    UPDATE Mensajes
+                    SET leido = 1
+                    WHERE idChat = @idChat
+                      AND idUsuarioEmisor <> @idUsuario
+                      AND leido = 0
+                      AND EXISTS (
+                          SELECT 1
+                          FROM Chats
+                          WHERE idChat = @idChat
+                            AND (idUsuario1 = @idUsuario OR idUsuario2 = @idUsuario)
+                      )",
+                    new { idChat, idUsuario });
+            }
         }
         public int ObtenerIdChatEntreUsuarios(int idUsuario1, int idUsuario2)
         {
@@ -583,7 +630,10 @@ namespace MatchRollInfo360.Models
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 usuarios = connection.Query<Usuario>(
-                    "SELECT * FROM Usuarios WHERE tipoUsuario = 'Músico' AND idUsuario != @idUsuario",
+                    @"SELECT idUsuario, apodo, edad, genero, idUbicacion,
+                             instrumentoPrincipal, biografia, videoPrincipal
+                      FROM Usuarios
+                      WHERE tipoUsuario = 'Músico' AND idUsuario != @idUsuario",
                     new { idUsuario = idUsuarioActual }).ToList();
 
                 foreach (Usuario usuario in usuarios)

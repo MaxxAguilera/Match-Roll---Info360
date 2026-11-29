@@ -725,9 +725,11 @@ h1, h2, h3, h4, h5, h6,
 
 #mensajeFinal { margin-top: 10px; font-weight: 700; color: #222; }
 
-
-
-
+.perfil-seccion--sin-perfiles .match-search-top,
+.perfil-seccion--sin-perfiles .perfil-card,
+.perfil-seccion--sin-perfiles .acciones {
+    display: none;
+}
 
 .perfil-shell {
     width: min(96%, 1100px);
@@ -1159,9 +1161,12 @@ h1, h2, h3, h4, h5, h6,
 .chat-page {
     width: min(92%, 1100px);
     margin: 26px auto;
-    min-height: 560px;
+    height: 70vh;
+    min-height: 500px;
+    max-height: 700px;
     display: grid;
     grid-template-columns: 290px 1fr;
+    grid-template-rows: minmax(0, 1fr);
     border: 2px solid #111;
     border-radius: 16px;
     overflow: hidden;
@@ -1169,6 +1174,8 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .chat-sidebar {
+    min-height: 0;
+    overflow-y: auto;
     background: #f8f8f8;
     border-right: 2px solid #111;
     padding: 14px 12px;
@@ -1254,7 +1261,21 @@ h1, h2, h3, h4, h5, h6,
     border-radius: 50%;
     background: #4d4d4d;
     position: relative;
+    overflow: hidden;
     flex-shrink: 0;
+}
+
+.chat-avatar--with-photo::before,
+.chat-avatar--with-photo::after {
+    display: none;
+}
+
+.chat-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .chat-avatar::before {
@@ -1289,6 +1310,7 @@ h1, h2, h3, h4, h5, h6,
 .chat-panel {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     background: #e7e7e7;
 }
 
@@ -1306,6 +1328,7 @@ h1, h2, h3, h4, h5, h6,
 
 .chat-panel__body {
     flex: 1;
+    min-height: 0;
     padding: 18px 20px;
     display: flex;
     flex-direction: column;
@@ -1364,6 +1387,7 @@ h1, h2, h3, h4, h5, h6,
 @media (max-width: 760px) {
     .chat-page {
         grid-template-columns: 1fr;
+        grid-template-rows: minmax(140px, 30%) minmax(0, 1fr);
     }
 
     .chat-sidebar {

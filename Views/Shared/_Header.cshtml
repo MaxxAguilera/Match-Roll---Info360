@@ -1,5 +1,6 @@
 @{
     var hideNav = ViewData["HideNav"] as bool? ?? false;
+    var fotoPerfilUrl = ViewBag.fotoPerfilUrl as string ?? Context.Session.GetString("fotoPerfilUrl");
 }
 
 <header class="app-header">
@@ -19,12 +20,11 @@
             </a>
 
             <a href="@Url.Action("VistaPerfil", "Home")" class="navbar__avatar" aria-label="Mi perfil">
-                @if (!string.IsNullOrEmpty(ViewBag.fotoPerfilUrl))
+                @if (!string.IsNullOrEmpty(fotoPerfilUrl))
                 {
                     <span class="avatar">
-                        <img class="avatar-img" src="@ViewBag.fotoPerfilUrl" alt="mdo">
+                        <img class="avatar-img" src="@fotoPerfilUrl" alt="Foto de perfil">
                     </span>
-                    Console.WriteLine("Foto de perfil 1");
                 }
                 else
                 {
@@ -32,7 +32,6 @@
                         <circle cx="26" cy="19" r="8" />
                         <path d="M9 52c0-11 7.5-17 17-17s17 6 17 17z" />
                     </svg>
-                    Console.WriteLine("Foto de perfil 2");
                 }
             </a>
         </nav>
