@@ -8,28 +8,19 @@ public class HomeController : Controller
 {
     private bool TieneCuenta()
     {
+        BD bd = new BD();
         if (!int.TryParse(HttpContext.Session.GetString("id"), out int id) || id <= 0)
         {
             return false;
         }
 
-        if (new BD().ExisteUsuario(id))
+        if (bd.ExisteUsuario(id))
         {
             return true;
         }
 
         HttpContext.Session.Clear();
         return false;
-    }
-
-    private IActionResult? RedirigirSiNoTieneCuenta()
-    {
-        if (!TieneCuenta())
-        {
-            return RedirectToAction("IndexSinCuenta");
-        }
-
-        return null;
     }
 
     public IActionResult Index()
@@ -40,14 +31,8 @@ public class HomeController : Controller
         }
 
         int id = int.Parse(HttpContext.Session.GetString("id") ?? "0");
-        Usuario user = new BD().MostrarUsuario(id);
-
-        if (user.idUsuario <= 0)
-        {
-            HttpContext.Session.Clear();
-            return RedirectToAction("IndexSinCuenta");
-        }
-
+        BD bd = new BD();
+        Usuario user = bd.MostrarUsuario(id);
         ViewBag.user = user;
 
         if (user.fotoPerfil != null && user.fotoPerfil.Length > 0)
@@ -491,11 +476,7 @@ public class HomeController : Controller
         return File(datos, tipoContenido);
     }
 
-    public IActionResult VistaIniciarSesionBeta()
-    {
-        ViewData["HideNav"] = true;
-        return View("IniciarSesionBeta");
-    }
+
 
     public class DarLikeRequest
     {

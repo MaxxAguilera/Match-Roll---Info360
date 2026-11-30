@@ -2,40 +2,32 @@
     ViewData["Title"] = "Iniciar Sesión";
     ViewData["HideNav"] = true;
 }
-        <section>
-            <div class="container mt-5">
-            <div class="row justify-content-center">
-                <div class="col-md-5">
-                    <div class="card shadow-sm auth-card">
-                        <div class="card-header auth-header-pink">
-                            <h3 class="mb-0">Iniciar Sesión</h3>
-                        </div>
-                        <div class="card-body p-4">
-                            @if (!string.IsNullOrWhiteSpace(ViewBag.msj as string))
-                            {
-                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                                    @ViewBag.msj
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            }
 
-                            <form action="@Url.Action("IniciarSesion", "Home")" method="post">
-                                <div class="mb-3">
-                                    <label for="email" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email" name="email" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="contraseña" class="form-label">Contraseña</label>
-                                    <label for="contraseña" id="msjContraseña"></label>
-                                    <input type="password" class="form-control" id="contraseña" name="contraseña" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary w-100 mb-3">Iniciar sesión</button>
-                            </form>
-                            <hr>
-                            <p class="text-center mb-0">¿No tienes una cuenta? <a href="@Url.Action("Registrarse", "Home")" class="link-primary">Regístrate aquí</a></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-        </section>
+@section Styles {
+    <link rel="stylesheet" href="~/css/IniciarSesion.css" />
+}
+
+<section>
+    <h2>Iniciar Sesión</h2>
+
+    @if (!string.IsNullOrWhiteSpace(ViewBag.msj as string))
+    {
+        <div class="alert alert-warning" role="alert">
+            @ViewBag.msj
+        </div>
+    }
+
+    <form method="post" action="@Url.Action("IniciarSesion", "Home")">
+        <div>
+            <label for="email">Correo electrónico:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="contraseña">Contraseña:</label>
+            <input type="password" id="contraseña" name="contraseña" required>
+        </div>
+        <button type="submit">Iniciar Sesión</button>
+    </form>
+
+    <p>¿No tienes una cuenta? <a href="@Url.Action("Registrarse", "Home")">Regístrate aquí</a></p>
+</section>
