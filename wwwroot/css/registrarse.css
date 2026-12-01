@@ -15,12 +15,10 @@ main {
 }
 
 .registro-wrap {
-    /* max-width: 540px; */
     margin: 0 auto;
     width: 55%;
 }
 .registro-header {
-    /* padding: 18px 20px; */
     background: #9b5de5 !important;
     color: #fff !important;
     border-bottom: 2px solid #000000;
@@ -30,15 +28,11 @@ main {
 
 form {
     border: 1px solid #FF4D6D;
-    /* border-radius: 5px; */
     background-color: white;
     padding: 3%;
-    /* position: relative; */
-    /* text-align: start; */
 }
 
 .registro-form .form-control, .registro-form .form-select {
-    /* min-height: 44px; */
     background: #ffffff;
     border: 1px solid #d9d9d9;
     border-radius: 0;
@@ -53,31 +47,20 @@ form input {
     font-size: 15px;
 }
 
-section {
-    /* width: 40%; */
-    /* margin: 3% auto; */
-    /* text-align: center; */
-}
-
 .registro-form .form-label {
     font-size: 0.9rem;
-    /* margin-bottom: 8px; */
     color: #111;
 }
 
 .registro-form .btn {
-    /* min-height: 48px; */
     background: #ff5a5f;
     border-radius: 5px;
     font-size: 1.1rem;
     font-weight: 600;
-    /* text-transform: lowercase; */
     margin: 1% auto;
     padding: 1%;
     display: block;
     width: auto !important;
-    /* justify-content: center; */
-    /* display: flow; */
 }
 
 .registro-form div {

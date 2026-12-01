@@ -16,6 +16,7 @@
         usuario.instrumentoPrincipal,
         usuario.biografia,
         usuario.videoPrincipal,
+        usuario.fechaNacimiento,
         etiquetas = usuario.etiquetas
             .Select(etiqueta => etiqueta.nombreEtiqueta)
     });
@@ -68,6 +69,7 @@
                             <div id="etiquetasPerfil" class="etiquetas"></div>
                         </div>
                         <p id="biografiaPerfil" class="bio"></p>
+                         <p id="fechaNacimiento" class="bio"></p>
                         <p id="instrumentoPerfil" class="inst"></p>
                         <p id="contadorVideos" class="contador-videos">0 videos</p>
                     </div>

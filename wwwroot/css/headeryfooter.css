@@ -3,68 +3,6 @@
     padding: 0;
 }
 
-header {
-    background-color: #b0e3e8;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-sizing: border-box;
-    padding: 0.5% 3%;
-}
-
-header .navbar__logo {
-    display: flex;
-    align-items: center;
-    margin: 0;
-}
-
-header .navbar__nav img {
-    width: 20%;
-    height: auto;
-    padding: 0;
-}
-
-
-.navbar__logo img {
-    width: 5%;
-    height: auto;
-    padding: 0;
-}
-
-.navbar__nav {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-
-.navbar__nav a:hover {
-    background: var(--rosa);
-    color: white;
-    text-decoration: none;
-}
-
-.navbar__nav a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--rosa);
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-
-.navbar__chat {
-    width: 44px;
-    height: 44px;
-    padding: 8px;
-}
-
-.navbar__chat img {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-}
-
 footer.site-footer {
     width: 100%;
     min-height: 218px;
