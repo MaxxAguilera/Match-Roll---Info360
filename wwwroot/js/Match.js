@@ -150,7 +150,6 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
     const sinVideo = document.getElementById("sinVideo");
     const nombre = document.getElementById("nombrePerfil");
     const biografia = document.getElementById("biografiaPerfil");
-    const fechaNacimiento = document.getElementById("fechaNacimiento");
     const instrumento = document.getElementById("instrumentoPerfil");
     const etiquetas = document.getElementById("etiquetasPerfil");
     const contadorVideos = document.getElementById("contadorVideos");

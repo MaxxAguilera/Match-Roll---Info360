@@ -16,7 +16,6 @@
         usuario.instrumentoPrincipal,
         usuario.biografia,
         usuario.videoPrincipal,
-        usuario.fechaNacimiento,
         etiquetas = usuario.etiquetas
             .Select(etiqueta => etiqueta.nombreEtiqueta)
     });
@@ -69,7 +68,6 @@
                             <div id="etiquetasPerfil" class="etiquetas"></div>
                         </div>
                         <p id="biografiaPerfil" class="bio"></p>
-                         <p id="fechaNacimiento" class="bio"></p>
                         <p id="instrumentoPerfil" class="inst"></p>
                         <p id="contadorVideos" class="contador-videos">0 videos</p>
                     </div>
@@ -170,7 +168,7 @@
         </section>
         <div id="matchModal" class="match-modal-backdrop" aria-hidden="true">
             <div class="match-modal" role="dialog" aria-modal="true" aria-labelledby="matchModalTitle">
-                <div class="match-modal-burst">
+                <div class="match-modal-burst>
                 </div>
                 <h3 id="matchModalTitle">¡Hicieron match!</h3>
                 <p>Ahora podés seguir explorando o ir directamente al chat.</p>

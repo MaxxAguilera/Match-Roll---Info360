@@ -187,8 +187,8 @@ namespace MatchRollInfo360.Models
                     usuario.nivelExperiencia,
                     usuario.genero,
                     usuario.edad,
-                    usuario.videoPrincipal,
-                    usuario.fechaNacimiento});
+                    usuario.videoPrincipal
+                });
             }
         }
         public void GuardarVideoDesdeUsuario(Usuario usuario)
@@ -632,7 +632,7 @@ namespace MatchRollInfo360.Models
             {
                 usuarios = connection.Query<Usuario>(
                     @"SELECT idUsuario, apodo, edad, genero, idUbicacion,
-                             instrumentoPrincipal, biografia, videoPrincipal, fechaNacimiento
+                             instrumentoPrincipal, biografia, videoPrincipal
                       FROM Usuarios
                       WHERE tipoUsuario = 'Músico' AND idUsuario != @idUsuario",
                     new { idUsuario = idUsuarioActual }).ToList();
