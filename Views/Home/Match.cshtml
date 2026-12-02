@@ -3,8 +3,9 @@
 
 @{
     ViewData["Title"] = "Match";
+    ViewData["BodyClass"] = "match-page";
 
-    List<Usuario> usuarios = ViewBag.usuarios as List<Usuario> ?? new List<Usuario>();
+    List<Usuario> usuarios = ViewBag.usuarios;
 
     var usuariosParaJavascript = usuarios.Select(usuario => new
     {
@@ -16,6 +17,9 @@
         usuario.instrumentoPrincipal,
         usuario.biografia,
         usuario.videoPrincipal,
+        ubicacion = string.IsNullOrWhiteSpace(usuario.ubicacion.barrio)
+            ? "Ubicación no especificada"
+            : $"{usuario.ubicacion.barrio}, {usuario.ubicacion.ciudad}",
         etiquetas = usuario.etiquetas
             .Select(etiqueta => etiqueta.nombreEtiqueta)
     });
@@ -27,38 +31,27 @@
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Match.css" asp-append-version="true" />
+}
+
 <div class="match-layout"
      data-chat-url="@Url.Action("VistaChat", "Home")"
      data-like-url="@Url.Action("DarLike", "Home")">
+        <div class="match-search-top">
+            <input id="buscarPerfil" type="search" placeholder="Busca usuarios..." aria-label="Buscar usuarios" />
+        </div>
+
         <section class="perfil-seccion">
-            <div class="match-search-top">
-                <input id="buscarPerfil" type="search" placeholder="Busca usuarios..." aria-label="Buscar usuarios" />
-            </div>
-
             <div class="perfil-card">
-
                 <div class="video-area">
-
                     <div class="video-frame">
                         <div id="videoContainer"></div>
 
                         <div id="sinVideo" hidden class="no-video">
                             Este usuario todavía no tiene videos.
                         </div>
-
-                        <button id="videoAnterior"
-                                type="button"
-                                aria-label="Video anterior"
-                                class="video-nav video-prev">
-                            &#9664;
-                        </button>
-
-                        <button id="videoSiguiente"
-                                type="button"
-                                aria-label="Video siguiente"
-                                class="video-nav video-next">
-                            &#9654;
-                        </button>
 
                     </div>
 
@@ -68,22 +61,22 @@
                             <div id="etiquetasPerfil" class="etiquetas"></div>
                         </div>
                         <p id="biografiaPerfil" class="bio"></p>
-                        <p id="instrumentoPerfil" class="inst"></p>
-                        <p id="contadorVideos" class="contador-videos">0 videos</p>
+                        <div class="perfil-detail-row">
+                            <p id="instrumentoPerfil" class="inst"></p>
+                            <p id="ubicacionPerfil" class="ubicacion"></p>
+                        </div>
                     </div>
-
                 </div>
 
-            </div>
-
-            <div class="acciones">
-                <div class="acciones-inner">
-                    <button id="btnLike" type="button" aria-label="Me gusta" class="accion-like">
-                        <img src="@Url.Content("~/Img/Icono de pulgar arriba multicolor.png")" alt="Me gusta" />
-                    </button>
-                    <button id="btnDislike" type="button" aria-label="Pasar perfil" class="accion-dislike">
-                        <img src="@Url.Content("~/Img/Icono de pulgar abajo multicolor.png")" alt="Pasar perfil" />
-                    </button>
+                <div class="acciones">
+                    <div class="acciones-inner">
+                        <button id="btnDislike" type="button" aria-label="Pasar perfil" class="accion-dislike">
+                            <img src="~/Img/cruzMatch.png")" alt="" />
+                        </button>
+                        <button id="btnLike" type="button" aria-label="Me gusta" class="accion-like">
+                            <img src="~/Img/corazonRosa.png")" alt="" />
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -97,6 +90,7 @@
             <aside class="filtros">
 
                 <div class="filtros-box">
+                    <h2>Filtrar usuarios</h2>
                     <div class="filtros-list">
                         <div class="match-form-field">
                             <button class="form-control match-combobox-toggle" type="button"
@@ -162,14 +156,19 @@
                             </div>
                         </div>
                     </div>
+                    <button id="limpiarFiltros" class="limpiar-filtros" type="button">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 7H20M10 11V17M14 11V17M5 7L6 20H18L19 7M9 7V4H15V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>Limpiar filtros</span>
+                    </button>
                 </div>
 
             </aside>
         </section>
         <div id="matchModal" class="match-modal-backdrop" aria-hidden="true">
             <div class="match-modal" role="dialog" aria-modal="true" aria-labelledby="matchModalTitle">
-                <div class="match-modal-burst>
-                </div>
+                <div class="match-modal-burst"></div>
                 <h3 id="matchModalTitle">¡Hicieron match!</h3>
                 <p>Ahora podés seguir explorando o ir directamente al chat.</p>
                 <div class="match-modal-actions">

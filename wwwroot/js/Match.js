@@ -151,20 +151,17 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
     const nombre = document.getElementById("nombrePerfil");
     const biografia = document.getElementById("biografiaPerfil");
     const instrumento = document.getElementById("instrumentoPerfil");
+    const ubicacion = document.getElementById("ubicacionPerfil");
     const etiquetas = document.getElementById("etiquetasPerfil");
-    const contadorVideos = document.getElementById("contadorVideos");
 
     const btnLike = document.getElementById("btnLike");
     const btnDislike = document.getElementById("btnDislike");
-    const btnAnterior = document.getElementById("videoAnterior");
-    const btnSiguiente = document.getElementById("videoSiguiente");
 
     const mensajeFinal = document.getElementById("mensajeFinal");
     const perfilSeccion = document.querySelector(".perfil-seccion");
     const buscador = document.getElementById("buscarPerfil");
 
     let indiceUsuario = 0;
-    let indiceVideo = 0;
 
     function normalizarVideoUrl(url) {
         const value = (url || "").trim();
@@ -184,25 +181,16 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
         if (!usuario) {
             if (videoContainer) videoContainer.innerHTML = "";
             if (sinVideo) sinVideo.hidden = false;
-            if (contadorVideos) contadorVideos.textContent = "0 videos";
             return;
         }
 
-        const media = [];
-        const urlPrincipal = (usuario.videoPrincipal || "").trim();
-        if (urlPrincipal) media.push(urlPrincipal);
-
-        if (media.length === 0) {
+        const rawUrl = (usuario.videoPrincipal || "").trim();
+        if (!rawUrl) {
             if (videoContainer) videoContainer.innerHTML = "";
             if (sinVideo) sinVideo.hidden = false;
-            if (contadorVideos) contadorVideos.textContent = "0 videos";
-            if (btnAnterior) btnAnterior.hidden = true;
-            if (btnSiguiente) btnSiguiente.hidden = true;
             return;
         }
 
-        indiceVideo = (indiceVideo + media.length) % media.length;
-        const rawUrl = (media[indiceVideo] || "").trim();
         const url = normalizarVideoUrl(rawUrl);
 
         if (sinVideo) sinVideo.hidden = true;
@@ -235,9 +223,6 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
             if (videoContainer) videoContainer.appendChild(videoEl);
         }
 
-        if (contadorVideos) contadorVideos.textContent = `${indiceVideo + 1} / ${media.length}`;
-        if (btnAnterior) btnAnterior.hidden = media.length <= 1;
-        if (btnSiguiente) btnSiguiente.hidden = media.length <= 1;
     }
 
     function mostrarUsuario() {
@@ -251,6 +236,7 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
         nombre.textContent = `${usuario.apodo || "Usuario"} (${usuario.edad ?? "Edad no indicada"})`;
         biografia.textContent = usuario.biografia || "Sin descripción";
         instrumento.textContent = "Instrumento: " + (usuario.instrumentoPrincipal || "No especificado");
+        ubicacion.textContent = "Ubicación: " + (usuario.ubicacion || "No especificada");
 
         const etiquetasUsuario = usuario.etiquetas || [];
 
@@ -270,7 +256,6 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
             etiquetas.appendChild(etiqueta);
         }
 
-        indiceVideo = 0;
         mostrarVideo();
     }
 
@@ -284,16 +269,6 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
 
         mostrarUsuario();
     }
-
-    if (btnAnterior) btnAnterior.addEventListener("click", () => {
-        indiceVideo--;
-        mostrarVideo();
-    });
-
-    if (btnSiguiente) btnSiguiente.addEventListener("click", () => {
-        indiceVideo++;
-        mostrarVideo();
-    });
 
     if (btnLike) {
         btnLike.addEventListener("click", async () => {
@@ -330,5 +305,23 @@ const usuarios = JSON.parse(document.getElementById("datosUsuarios").dataset.usu
 
     if (btnDislike) btnDislike.addEventListener("click", siguienteUsuario);
     if (buscador) buscador.addEventListener("input", aplicarFiltros);
+
+    const limpiarFiltros = document.getElementById("limpiarFiltros");
+    if (limpiarFiltros) {
+        limpiarFiltros.addEventListener("click", () => {
+            Object.keys(filtros).forEach(nombreFiltro => {
+                filtros[nombreFiltro] = null;
+            });
+
+            toggles.forEach(toggle => {
+                const value = toggle.querySelector(".match-combobox-value");
+                if (value) value.textContent = toggle.dataset.bsPlaceholder || "";
+            });
+
+            document.querySelectorAll(".match-menu").forEach(menu => menu.classList.remove("open"));
+            if (buscador) buscador.value = "";
+            aplicarFiltros();
+        });
+    }
 
     aplicarFiltros();

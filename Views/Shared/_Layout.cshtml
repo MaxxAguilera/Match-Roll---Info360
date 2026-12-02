@@ -1,6 +1,4 @@
-﻿@using System.Diagnostics.Eventing.Reader
-@using MatchRollInfo360.Models
-@{
+﻿@{
     var bodyClass = ViewData["BodyClass"] as string ?? string.Empty;
 }
 <!DOCTYPE html>
@@ -48,9 +46,7 @@
         </ul>
     </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @if (Context.Session.GetString("id") != null)
     {
         <div id="layoutConfig" data-unread-messages-url="@Url.Action("ObtenerMensajesNoLeidos", "Home")" hidden></div>

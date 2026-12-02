@@ -16,13 +16,9 @@ namespace MatchRollInfo360.Models
         public string genero { get; set; } = string.Empty;
         public int edad { get; set; }
         public byte[]? fotoPerfil { get; set; }
-        public List<ProyectoMusical> proyectos { get; set; } = new List<ProyectoMusical>();
-        public List<Match> matchesSolicitante { get; set; } = new List<Match>();
-        public List<Match> matchesReceptor { get; set; } = new List<Match>();
         public Ubicacion ubicacion { get; set; } = new Ubicacion();
         public List<Etiqueta> etiquetas { get; set; } = new List<Etiqueta>(); 
         public string videoPrincipal { get; set; } = string.Empty;
-        public DateTime fechaNacimiento{ get; set; }
 
         public Usuario()
         {
@@ -36,24 +32,6 @@ namespace MatchRollInfo360.Models
             this.edad = edad;
             this.genero = genero;
             this.etiquetas = etiquetas;
-        }
-
-        public Usuario(string apodo, string biografia, string nombre, string apellido, int edad, string genero, string email, string instrumentoPrincipal, string nivelExperiencia, string tipoUsuario, string contraseña, int idUbicacion, string videoPrincipal, DateTime fechaNacimiento)
-        {
-            this.apodo = apodo;
-            this.contraseña = contraseña;
-            this.nombre = nombre;
-            this.apellido = apellido;
-            this.tipoUsuario = tipoUsuario;
-            this.idUbicacion = idUbicacion;
-            this.email = email;
-            this.biografia = biografia;
-            this.instrumentoPrincipal = instrumentoPrincipal;
-            this.nivelExperiencia = nivelExperiencia;
-            this.genero = genero;
-            this.edad = edad;
-            this.videoPrincipal = videoPrincipal;
-            this.fechaNacimiento = fechaNacimiento;
         }
     }
 }

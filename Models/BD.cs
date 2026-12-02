@@ -191,68 +191,6 @@ namespace MatchRollInfo360.Models
                 });
             }
         }
-        public void GuardarVideoDesdeUsuario(Usuario usuario)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                connection.Execute(
-                    "UPDATE Usuarios SET videoPrincipal = @videoPrincipal WHERE idUsuario = @idUsuario",
-                    new { idUsuario = usuario.idUsuario, videoPrincipal = usuario.videoPrincipal.Trim() });
-            }
-        }
-
-        public List<Usuario> ObtenerUsuarios()
-        {
-            List<Usuario> usuarios = new List<Usuario>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                usuarios = connection.Query<Usuario>("SELECT * FROM Usuarios").ToList();
-
-                foreach (var usuario in usuarios)
-                {
-                    usuario.etiquetas = connection.Query<Etiqueta>(@"
-                        SELECT e.idEtiqueta, e.nombreEtiqueta
-                        FROM Etiquetas e
-                        INNER JOIN UsuarioEtiquetas ue ON e.idEtiqueta = ue.idEtiqueta
-                        WHERE ue.idUsuario = @IdUsuario
-                        ORDER BY e.idEtiqueta",
-                        new { IdUsuario = usuario.idUsuario }).ToList();
-                }
-            }
-            return usuarios;
-        }
-
-        public List<SalaEnsayo> ObtenerSalas()
-        {
-            List<SalaEnsayo> salas = new List<SalaEnsayo>();
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                salas = connection.Query<SalaEnsayo>("SELECT * FROM SalasEnsayo").ToList();
-            }
-            return salas;
-        }
-
-        public List<Reserva> ObtenerReservas()
-        {
-            List<Reserva> reservas = new List<Reserva>();
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                reservas = connection.Query<Reserva>("SELECT * FROM Reservas").ToList();
-            }
-            return reservas;
-        }
-
-        public Usuario? ObtenerUsuarioPorId(int idUsuario)
-        {
-            Usuario? user = null;
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                user = connection.QueryFirstOrDefault<Usuario>("SELECT * FROM Usuarios WHERE IdUsuario = @IdUsuario", new { IdUsuario = idUsuario });
-            }
-            return user;
-        }
         public void CrearUsuarioNoCompleto(Usuario usuario)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -279,38 +217,6 @@ namespace MatchRollInfo360.Models
                     connection.Execute(sql, new { idUsuario = id, idEtiqueta = idEtiqueta });
                 }
             }
-        }
-
-        public void CrearReserva(Reserva reserva)
-        {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                var sql = @"
-                            INSERT INTO Reservas (IdSala, IdUsuario, FechaHoraInicio, FechaHoraFin, MontoTotal, EstadoReserva, ResenaComentario, PuntajeResena)
-                            VALUES (@IdSala, @IdUsuario, @FechaHoraInicio, @FechaHoraFin, @MontoTotal, @EstadoReserva, @ResenaComentario, @PuntajeResena);";
-
-                connection.Execute(sql, reserva);
-            }
-        }
-
-        public List<ProyectoMusical> ObtenerProyectos()
-        {
-            List<ProyectoMusical> proyectos = new List<ProyectoMusical>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                proyectos = connection.Query<ProyectoMusical>("SELECT * FROM ProyectosMusicales").ToList();
-            }
-            return proyectos;
-        }
-
-        public List<Match> ObtenerMatches()
-        {
-            List<Match> matches = new List<Match>();
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                matches = connection.Query<Match>("SELECT * FROM Matches").ToList();
-            }
-            return matches;
         }
 
         public List<Etiqueta> DevolverEtiquetasPorIds(List<int> ids)
@@ -625,16 +531,40 @@ namespace MatchRollInfo360.Models
             }
         }
 
+        public List<Ubicacion> ObtenerUbicaciones()
+        {
+            string query = @"
+                SELECT idUbicacion, provincia, ciudad, barrio
+                FROM Ubicaciones";
+            List<Ubicacion> ubicaciones = new List<Ubicacion>();
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                ubicaciones = connection.Query<Ubicacion>(query).ToList();
+            }
+            return ubicaciones;
+        }
+
         public List<Usuario> ObtenerUsuariosParaMatch(int idUsuarioActual)
         {
+            List<Ubicacion> ubicaciones = ObtenerUbicaciones();
             List<Usuario> usuarios = new List<Usuario>();
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 usuarios = connection.Query<Usuario>(
-                    @"SELECT idUsuario, apodo, edad, genero, idUbicacion,
-                             instrumentoPrincipal, biografia, videoPrincipal
-                      FROM Usuarios
-                      WHERE tipoUsuario = 'Músico' AND idUsuario != @idUsuario",
+                    @"SELECT u.idUsuario, u.apodo, u.edad, u.genero, u.idUbicacion,
+                             u.instrumentoPrincipal, u.biografia, u.videoPrincipal
+                      FROM Usuarios u
+                      WHERE u.tipoUsuario = 'Músico'
+                        AND u.idUsuario != @idUsuario
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM Matches m
+                            WHERE m.estadoMatch = 'Match'
+                              AND (
+                                  (m.idUsuarioSolicitante = @idUsuario AND m.idUsuarioReceptor = u.idUsuario)
+                                  OR (m.idUsuarioSolicitante = u.idUsuario AND m.idUsuarioReceptor = @idUsuario)
+                              )
+                        )",
                     new { idUsuario = idUsuarioActual }).ToList();
 
                 foreach (Usuario usuario in usuarios)
@@ -642,6 +572,14 @@ namespace MatchRollInfo360.Models
                     usuario.etiquetas = ObtenerEtiquetasPorUsuario(usuario.idUsuario);
                 }
             }
+
+            foreach (Usuario usuario in usuarios)
+            {
+                usuario.ubicacion = ubicaciones.FirstOrDefault(
+                    ubicacion => ubicacion.idUbicacion == usuario.idUbicacion)
+                    ?? new Ubicacion { idUbicacion = usuario.idUbicacion };
+            }
+
             return usuarios;
         }
     }

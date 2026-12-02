@@ -565,30 +565,6 @@ h1, h2, h3, h4, h5, h6,
     border-radius: 0;
     box-shadow: none;
 }
-.video-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 54px;
-    height: 54px;
-    border: 0;
-    background: rgba(255,255,255,.22);
-    backdrop-filter: blur(4px);
-    color: var(--blanco);
-    font-size: 42px;
-    line-height: 1;
-    cursor: pointer;
-    z-index: 2;
-    border-radius: 50%;
-    transition: transform .15s ease, background .15s ease;
-}
-.video-nav:hover {
-    transform: translateY(-50%) scale(1.05);
-    background: rgba(255,255,255,.3);
-}
-.video-prev { left: 18px; }
-.video-next { right: 18px; }
-
 .no-video {
     position: absolute;
     inset: 0;

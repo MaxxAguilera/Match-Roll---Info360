@@ -168,7 +168,8 @@ public class HomeController : Controller
     }
     
     [HttpPost]
-    public IActionResult RegistrarDatosCompleto(Usuario usuario, List<int> IdsEtiquetas)
+    [ValidateAntiForgeryToken]
+    public IActionResult RegistrarDatosCompleto(Usuario usuario, List<int> IdsEtiquetas, IFormFile? fotoPerfil)
     {
         bool tieneCuenta = TieneCuenta();
         if (!tieneCuenta)
@@ -198,8 +199,34 @@ public class HomeController : Controller
                 ViewBag.msj = "La edad debe estar entre 1 y 100 años.";
                 return RedirectToAction("VistaPerfil");
             }
+
+            byte[]? fotoPerfilBytes = null;
+            if (fotoPerfil != null && fotoPerfil.Length > 0)
+            {
+                string? mensajeErrorFoto = ValidarFotoPerfil(fotoPerfil);
+                if (mensajeErrorFoto != null)
+                {
+                    TempData["FotoPerfilMensaje"] = mensajeErrorFoto;
+                    return RedirectToAction("VistaPerfil");
+                }
+
+                using MemoryStream memoria = new MemoryStream();
+                fotoPerfil.CopyTo(memoria);
+                fotoPerfilBytes = memoria.ToArray();
+            }
+
             bd.ActualizarUsuario(usuario);
             bd.ActualizarUsuarioEtiquetas(usuario.idUsuario, IdsEtiquetas);
+            if (fotoPerfilBytes != null)
+            {
+                bd.ActualizarFotoPerfil(usuario.idUsuario, fotoPerfilBytes);
+                string? fotoPerfilUrl = Url.Action("FotoPerfil", "Home", new { id = usuario.idUsuario });
+                if (!string.IsNullOrEmpty(fotoPerfilUrl))
+                {
+                    HttpContext.Session.SetString("fotoPerfilUrl", fotoPerfilUrl);
+                }
+            }
+
             return RedirectToAction("Index");
         }
         else
@@ -237,8 +264,10 @@ public class HomeController : Controller
         BD bd = new BD();
         int idUsuarioActual = int.Parse(HttpContext.Session.GetString("id"));
         List<Usuario> usuarios = bd.ObtenerUsuariosParaMatch(idUsuarioActual);
+
         ViewBag.usuarios = usuarios;
         ViewBag.idUsuarioActual = idUsuarioActual;
+
         return View("Match");
     }
 
@@ -403,7 +432,7 @@ public class HomeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SubirFotoPerfil(IFormFile fotoPerfil)
+    public async Task<IActionResult> SubirFotoPerfil(IFormFile? fotoPerfil)
     {
         if (!TieneCuenta())
         {
@@ -416,16 +445,10 @@ public class HomeController : Controller
             return RedirectToAction("VistaPerfil");
         }
 
-        string[] tiposPermitidos = { "image/jpeg", "image/png", "image/webp", "image/gif" };
-        if (!tiposPermitidos.Contains(fotoPerfil.ContentType))
+        string? mensajeErrorFoto = ValidarFotoPerfil(fotoPerfil);
+        if (mensajeErrorFoto != null)
         {
-            TempData["FotoPerfilMensaje"] = "Solo se permiten imágenes JPG, PNG, WEBP o GIF.";
-            return RedirectToAction("VistaPerfil");
-        }
-
-        if (fotoPerfil.Length > 5 * 1024 * 1024)
-        {
-            TempData["FotoPerfilMensaje"] = "La imagen no puede superar los 5 MB.";
+            TempData["FotoPerfilMensaje"] = mensajeErrorFoto;
             return RedirectToAction("VistaPerfil");
         }
 
@@ -444,6 +467,22 @@ public class HomeController : Controller
 
         TempData["FotoPerfilMensaje"] = "Foto de perfil actualizada.";
         return RedirectToAction("VistaPerfil");
+    }
+
+    private static string? ValidarFotoPerfil(IFormFile fotoPerfil)
+    {
+        string[] tiposPermitidos = { "image/jpeg", "image/png", "image/webp", "image/gif" };
+        if (!tiposPermitidos.Contains(fotoPerfil.ContentType))
+        {
+            return "Solo se permiten imágenes JPG, PNG, WEBP o GIF.";
+        }
+
+        if (fotoPerfil.Length > 5 * 1024 * 1024)
+        {
+            return "La imagen no puede superar los 5 MB.";
+        }
+
+        return null;
     }
 
     [HttpGet]
